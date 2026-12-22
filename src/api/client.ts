@@ -45,7 +45,8 @@ export async function createPerson(payload: {
   occupation?: string;
   bio?: string;
   linkToPersonId?: string;
-  linkRole?: 'father' | 'mother' | 'child' | 'spouse';
+  linkRole?: 'father' | 'mother' | 'child' | 'sibling' | 'spouse';
+  otherParentId?: string;
 }): Promise<{ person: Person; tree: FamilyTreeData }> {
   const res = await fetch('/api/people', {
     method: 'POST',

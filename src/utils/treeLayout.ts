@@ -62,21 +62,21 @@ export function getLayoutMetrics(mode: LayoutMode): LayoutMetrics {
   };
 }
 
-export const CARD_WIDTH = 244;
-export const CARD_HEIGHT = 104;
-export const H_GAP = 26;
-export const V_GAP = 72;
-export const LABEL_GUTTER = 210;
+export const CARD_WIDTH = 280;
+export const CARD_HEIGHT = 128;
+export const H_GAP = 28;
+export const V_GAP = 78;
+export const LABEL_GUTTER = 248;
 export const CANVAS_PADDING = 90;
 
 export interface LayoutNode {
   nodeKey: string;
   personId: string;
   person: Person;
-  generation: number; // 0 = root (bottom), 1 = parents, 2 = grandparents...
+  generation: number; // -1 = children of root, 0 = root & siblings, 1 = parents, 2 = grandparents...
   branch: 'root' | 'paternal' | 'maternal';
-  x: number; // left coordinate
-  y: number; // top coordinate
+  x: number;
+  y: number;
   width: number;
   height: number;
   hasParents: boolean;
@@ -88,7 +88,7 @@ export interface LayoutNode {
 export interface LayoutEdge {
   id: string;
   fromNodeKey: string; // child (lower)
-  toNodeKey: string;   // parent (upper)
+  toNodeKey: string; // parent (upper)
   fromX: number;
   fromY: number;
   toX: number;
@@ -126,7 +126,14 @@ const GENERATION_TITLES: Array<{ full: string; short: string }> = [
   { full: '8ª GENERACIÓN', short: '8ª GEN.' },
 ];
 
-export function getGenerationMeta(gen: number): { numberLabel: string; fullLabel: string; shortLabel: string } {
+export function getGenerationMeta(gen: number): {
+  numberLabel: string;
+  fullLabel: string;
+  shortLabel: string;
+} {
+  if (gen < 0) {
+    return { numberLabel: '00', fullLabel: 'DESCENDIENTES', shortLabel: 'HIJOS' };
+  }
   const num = String(gen + 1).padStart(2, '0');
   const found = GENERATION_TITLES[gen];
   if (found) {
@@ -147,6 +154,53 @@ export function extractYear(dateStr?: string): string {
     return `${prefix}${match[1]}`;
   }
   return dateStr.trim();
+}
+
+/**
+ * Returns a numeric YYYYMMDD sort key so older people sort first (left) and younger people sort last (right).
+ */
+export function parseBirthDateSortKey(dateStr?: string): number {
+  if (!dateStr || !dateStr.trim()) return Number.POSITIVE_INFINITY;
+  const s = dateStr.trim();
+
+  // ISO: YYYY-MM-DD or YYYY/MM/DD
+  const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (iso) {
+    return Number(iso[1]) * 10000 + Number(iso[2]) * 100 + Number(iso[3]);
+  }
+
+  // European: DD/MM/YYYY or DD-MM-YYYY
+  const eu = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  if (eu) {
+    return Number(eu[3]) * 10000 + Number(eu[2]) * 100 + Number(eu[1]);
+  }
+
+  // Year only or approximate ("c. 1898", "1954")
+  const yr = s.match(/\b(1[0-9]{3}|20[0-9]{2})\b/);
+  if (yr) {
+    return Number(yr[1]) * 10000;
+  }
+
+  return Number.POSITIVE_INFINITY;
+}
+
+export function compareByBirthDateAsc(a: Person, b: Person): number {
+  const ka = parseBirthDateSortKey(a.birthDate);
+  const kb = parseBirthDateSortKey(b.birthDate);
+  if (ka !== kb) return ka - kb;
+  return getFullName(a).localeCompare(getFullName(b));
+}
+
+export function getSiblings(data: FamilyTreeData, person: Person): Person[] {
+  if (!person.fatherId && !person.motherId) return [];
+  return Object.values(data.people)
+    .filter((other) => {
+      if (other.id === person.id) return false;
+      const sameFather = Boolean(person.fatherId && other.fatherId === person.fatherId);
+      const sameMother = Boolean(person.motherId && other.motherId === person.motherId);
+      return sameFather || sameMother;
+    })
+    .sort(compareByBirthDateAsc);
 }
 
 export function formatLifespan(person: Person): string {
@@ -177,11 +231,13 @@ interface InternalTreeNode {
   generation: number;
   branch: 'root' | 'paternal' | 'maternal';
   parents: InternalTreeNode[];
+  siblingGroup: Person[]; // includes person itself, sorted oldest (left) -> youngest (right)
   hasParents: boolean;
   hasProposedParent: boolean;
   isCollapsed: boolean;
   subtreeWidth: number;
-  xCenter: number;
+  groupLeftX: number;
+  xCenter: number; // X center of the primary person inside siblingGroup
 }
 
 export function buildBottomUpLayout(
@@ -201,6 +257,11 @@ export function buildBottomUpLayout(
   const personOccurrences = new Map<string, number>();
   let maxGen = 0;
 
+  // Direct children of rootPerson (shown in row -1 below root, sorted oldest -> youngest)
+  const rootChildren = Object.values(data.people)
+    .filter((p) => p.fatherId === rootPerson.id || p.motherId === rootPerson.id)
+    .sort(compareByBirthDateAsc);
+
   function buildSubtree(
     person: Person,
     generation: number,
@@ -209,7 +270,6 @@ export function buildBottomUpLayout(
     ancestorsInPath: Set<string>
   ): InternalTreeNode {
     if (generation > maxGen) maxGen = generation;
-    personOccurrences.set(person.id, (personOccurrences.get(person.id) || 0) + 1);
 
     const father = person.fatherId ? data.people[person.fatherId] : undefined;
     const mother = person.motherId ? data.people[person.motherId] : undefined;
@@ -239,15 +299,31 @@ export function buildBottomUpLayout(
       }
     }
 
-    let subtreeWidth = cardWidth;
-    if (parents.length === 1) {
-      subtreeWidth = Math.max(cardWidth, parents[0].subtreeWidth);
-    } else if (parents.length === 2) {
-      subtreeWidth = Math.max(
-        cardWidth,
-        parents[0].subtreeWidth + hGap + parents[1].subtreeWidth
-      );
+    // Include siblings at Gen 0 (always) and at Gen 1+ when parents are expanded above
+    const extraSiblings =
+      generation === 0 || parents.length > 0 ? getSiblings(data, person) : [];
+    const siblingGroup = [person, ...extraSiblings].sort(compareByBirthDateAsc);
+
+    for (const sib of siblingGroup) {
+      personOccurrences.set(sib.id, (personOccurrences.get(sib.id) || 0) + 1);
     }
+
+    const groupWidth =
+      siblingGroup.length * cardWidth + Math.max(0, siblingGroup.length - 1) * hGap;
+
+    let parentsWidth = 0;
+    if (parents.length === 1) {
+      parentsWidth = parents[0].subtreeWidth;
+    } else if (parents.length === 2) {
+      parentsWidth = parents[0].subtreeWidth + hGap + parents[1].subtreeWidth;
+    }
+
+    const childrenWidth =
+      generation === 0 && rootChildren.length > 0
+        ? rootChildren.length * cardWidth + (rootChildren.length - 1) * hGap
+        : 0;
+
+    const subtreeWidth = Math.max(groupWidth, parentsWidth, childrenWidth);
 
     return {
       nodeKey: pathKey,
@@ -256,40 +332,45 @@ export function buildBottomUpLayout(
       generation,
       branch,
       parents,
+      siblingGroup,
       hasParents,
       hasProposedParent,
       isCollapsed,
       subtreeWidth,
+      groupLeftX: 0,
       xCenter: 0,
     };
   }
 
   const rootInternal = buildSubtree(rootPerson, 0, 'root', 'root', new Set());
 
-  // Assign X coordinates recursively from left edge
   function assignX(node: InternalTreeNode, leftX: number) {
-    if (node.parents.length === 0) {
-      node.xCenter = leftX + node.subtreeWidth / 2;
-      return;
-    }
+    const groupWidth =
+      node.siblingGroup.length * cardWidth + Math.max(0, node.siblingGroup.length - 1) * hGap;
 
     if (node.parents.length === 1) {
-      assignX(node.parents[0], leftX);
-      node.xCenter = node.parents[0].xCenter;
-      return;
+      const pLeft = leftX + (node.subtreeWidth - node.parents[0].subtreeWidth) / 2;
+      assignX(node.parents[0], pLeft);
+    } else if (node.parents.length === 2) {
+      const combinedParentsW = node.parents[0].subtreeWidth + hGap + node.parents[1].subtreeWidth;
+      const pLeft = leftX + (node.subtreeWidth - combinedParentsW) / 2;
+      assignX(node.parents[0], pLeft);
+      assignX(node.parents[1], pLeft + node.parents[0].subtreeWidth + hGap);
     }
 
-    const leftParent = node.parents[0];
-    const rightParent = node.parents[1];
-    assignX(leftParent, leftX);
-    assignX(rightParent, leftX + leftParent.subtreeWidth + hGap);
-    node.xCenter = (leftParent.xCenter + rightParent.xCenter) / 2;
+    // Center sibling group within its subtree slot
+    node.groupLeftX = leftX + (node.subtreeWidth - groupWidth) / 2;
+    const primaryIdx = Math.max(
+      0,
+      node.siblingGroup.findIndex((p) => p.id === node.personId)
+    );
+    node.xCenter = node.groupLeftX + primaryIdx * (cardWidth + hGap) + cardWidth / 2;
   }
 
   const startX = canvasPadding + labelGutter;
   assignX(rootInternal, startX);
 
-  // Bottom-to-top Y coordinate: highest generation at top, generation 0 (root) at bottom!
+  const minGen = rootChildren.length > 0 ? -1 : 0;
   const rowStep = cardHeight + vGap;
   const getRowY = (gen: number) => canvasPadding + (maxGen - gen) * rowStep;
 
@@ -298,48 +379,111 @@ export function buildBottomUpLayout(
 
   function flatten(node: InternalTreeNode): LayoutNode {
     const y = getRowY(node.generation);
-    const x = node.xCenter - cardWidth / 2;
+    const parentLayouts = node.parents.map((p) => flatten(p));
 
-    const layoutNode: LayoutNode = {
-      nodeKey: node.nodeKey,
-      personId: node.personId,
-      person: node.person,
-      generation: node.generation,
-      branch: node.branch,
-      x,
-      y,
-      width: cardWidth,
-      height: cardHeight,
-      hasParents: node.hasParents,
-      hasProposedParent: node.hasProposedParent,
-      isCollapsed: node.isCollapsed,
-      isCommonAncestor: (personOccurrences.get(node.personId) || 0) > 1,
-    };
+    let primaryLayout!: LayoutNode;
 
-    nodes.push(layoutNode);
+    node.siblingGroup.forEach((sib, idx) => {
+      const isPrimary = sib.id === node.personId;
+      const sibKey = isPrimary ? node.nodeKey : `${node.nodeKey}.S.${sib.id}`;
+      const x = node.groupLeftX + idx * (cardWidth + hGap);
 
-    for (const parent of node.parents) {
-      const parentLayout = flatten(parent);
-      edges.push({
-        id: `${node.nodeKey}->${parent.nodeKey}`,
-        fromNodeKey: node.nodeKey,
-        toNodeKey: parent.nodeKey,
-        fromX: layoutNode.x + layoutNode.width / 2,
-        fromY: layoutNode.y, // top edge of child card
-        toX: parentLayout.x + parentLayout.width / 2,
-        toY: parentLayout.y + parentLayout.height, // bottom edge of parent card
-        proposed: parent.person.status === 'proposed',
-        branch: parent.branch,
-      });
-    }
+      const sibFather = sib.fatherId ? data.people[sib.fatherId] : undefined;
+      const sibMother = sib.motherId ? data.people[sib.motherId] : undefined;
 
-    return layoutNode;
+      const layoutNode: LayoutNode = {
+        nodeKey: sibKey,
+        personId: sib.id,
+        person: sib,
+        generation: node.generation,
+        branch: node.branch,
+        x,
+        y,
+        width: cardWidth,
+        height: cardHeight,
+        hasParents: isPrimary ? node.hasParents : Boolean(sibFather || sibMother),
+        hasProposedParent: isPrimary
+          ? node.hasProposedParent
+          : Boolean(
+              (sibFather && sibFather.status === 'proposed') ||
+                (sibMother && sibMother.status === 'proposed')
+            ),
+        isCollapsed: isPrimary ? node.isCollapsed : false,
+        isCommonAncestor: (personOccurrences.get(sib.id) || 0) > 1,
+      };
+
+      nodes.push(layoutNode);
+      if (isPrimary) {
+        primaryLayout = layoutNode;
+      }
+
+      // Connect each sibling upward to whichever expanded parent(s) match their fatherId / motherId
+      for (const parentLayout of parentLayouts) {
+        if (sib.fatherId === parentLayout.personId || sib.motherId === parentLayout.personId) {
+          edges.push({
+            id: `${sibKey}->${parentLayout.nodeKey}`,
+            fromNodeKey: sibKey,
+            toNodeKey: parentLayout.nodeKey,
+            fromX: layoutNode.x + layoutNode.width / 2,
+            fromY: layoutNode.y,
+            toX: parentLayout.x + parentLayout.width / 2,
+            toY: parentLayout.y + parentLayout.height,
+            proposed: parentLayout.person.status === 'proposed' || sib.status === 'proposed',
+            branch: parentLayout.branch,
+          });
+        }
+      }
+    });
+
+    return primaryLayout;
   }
 
   const rootNode = flatten(rootInternal);
 
+  // Place direct children of rootPerson in row -1 (below Gen 0), sorted oldest -> youngest
+  if (rootChildren.length > 0 && rootNode) {
+    const childY = getRowY(-1);
+    const childrenTotalW =
+      rootChildren.length * cardWidth + (rootChildren.length - 1) * hGap;
+    const desiredStartX = rootNode.x + rootNode.width / 2 - childrenTotalW / 2;
+    const childStartX = Math.max(startX, desiredStartX);
+
+    rootChildren.forEach((child, idx) => {
+      const childKey = `root.C.${child.id}`;
+      const cx = childStartX + idx * (cardWidth + hGap);
+      const childNode: LayoutNode = {
+        nodeKey: childKey,
+        personId: child.id,
+        person: child,
+        generation: -1,
+        branch: 'root',
+        x: cx,
+        y: childY,
+        width: cardWidth,
+        height: cardHeight,
+        hasParents: Boolean(child.fatherId || child.motherId),
+        hasProposedParent: false,
+        isCollapsed: false,
+        isCommonAncestor: false,
+      };
+      nodes.push(childNode);
+
+      edges.push({
+        id: `${childKey}->${rootNode.nodeKey}`,
+        fromNodeKey: childKey,
+        toNodeKey: rootNode.nodeKey,
+        fromX: childNode.x + childNode.width / 2,
+        fromY: childNode.y,
+        toX: rootNode.x + rootNode.width / 2,
+        toY: rootNode.y + rootNode.height,
+        proposed: child.status === 'proposed',
+        branch: 'root',
+      });
+    });
+  }
+
   const rows: GenerationRow[] = [];
-  for (let g = 0; g <= maxGen; g++) {
+  for (let g = minGen; g <= maxGen; g++) {
     const meta = getGenerationMeta(g);
     rows.push({
       generation: g,
@@ -351,8 +495,10 @@ export function buildBottomUpLayout(
     });
   }
 
-  const totalWidth = startX + rootInternal.subtreeWidth + canvasPadding;
-  const totalHeight = canvasPadding * 2 + (maxGen + 1) * cardHeight + maxGen * vGap;
+  const maxRightX = nodes.reduce((acc, n) => Math.max(acc, n.x + n.width), startX + cardWidth);
+  const totalWidth = maxRightX + canvasPadding;
+  const rowCount = maxGen - minGen + 1;
+  const totalHeight = canvasPadding * 2 + rowCount * cardHeight + Math.max(0, rowCount - 1) * vGap;
 
   return {
     nodes,

@@ -40,7 +40,7 @@ export function App() {
   const [addModalConfig, setAddModalConfig] = useState<{
     open: boolean;
     linkPersonId?: string | null;
-    linkRole?: 'father' | 'mother' | 'child' | 'spouse' | '';
+    linkRole?: 'father' | 'mother' | 'child' | 'sibling' | 'spouse' | '';
   }>({ open: false });
 
   // Sync theme attribute on <html>

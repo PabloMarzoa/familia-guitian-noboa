@@ -35,7 +35,12 @@ import {
   updatePerson,
   uploadPersonDocument,
 } from '../api/client';
-import { formatLifespan, getFullName } from '../utils/treeLayout';
+import {
+  compareByBirthDateAsc,
+  formatLifespan,
+  getFullName,
+  getSiblings,
+} from '../utils/treeLayout';
 import { PersonAvatar } from './PersonAvatar';
 
 interface ProfileDrawerProps {
@@ -45,7 +50,10 @@ interface ProfileDrawerProps {
   onTreeUpdated: (tree: FamilyTreeData) => void;
   onSelectPerson: (personId: string) => void;
   onSetAsRoot: (personId: string) => void;
-  onAddRelative: (personId: string, role: 'father' | 'mother' | 'child' | 'spouse') => void;
+  onAddRelative: (
+    personId: string,
+    role: 'father' | 'mother' | 'child' | 'sibling' | 'spouse'
+  ) => void;
 }
 
 type DrawerTab = 'datos' | 'notas' | 'documentos';
@@ -254,9 +262,10 @@ export function ProfileDrawer({
 
   const father = person.fatherId ? tree.people[person.fatherId] : undefined;
   const mother = person.motherId ? tree.people[person.motherId] : undefined;
-  const children = Object.values(tree.people).filter(
-    (p) => p.fatherId === person.id || p.motherId === person.id
-  );
+  const siblings = getSiblings(tree, person);
+  const children = Object.values(tree.people)
+    .filter((p) => p.fatherId === person.id || p.motherId === person.id)
+    .sort(compareByBirthDateAsc);
   const otherPeople = Object.values(tree.people)
     .filter((p) => p.id !== person.id)
     .sort((a, b) => getFullName(a).localeCompare(getFullName(b)));
@@ -485,12 +494,71 @@ export function ProfileDrawer({
               </div>
             </section>
 
-            {/* Children Quick Navigation */}
-            {children.length > 0 && (
-              <section>
-                <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] mb-2">
+            {/* Siblings Quick Navigation (sorted oldest -> youngest) */}
+            <section>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  Hermanos ({siblings.length})
+                </h3>
+                {(father || mother) && (
+                  <button
+                    type="button"
+                    onClick={() => onAddRelative(person.id, 'sibling')}
+                    className="text-xs font-medium text-[var(--text-accent)] hover:underline flex items-center gap-0.5"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Hermano/a
+                  </button>
+                )}
+              </div>
+
+              {siblings.length > 0 ? (
+                <div className="space-y-1.5">
+                  {siblings.map((sib) => (
+                    <button
+                      key={sib.id}
+                      type="button"
+                      onClick={() => onSelectPerson(sib.id)}
+                      className="w-full rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--border-hover)] px-3 py-2 flex items-center gap-2.5 text-left transition-colors"
+                    >
+                      <PersonAvatar person={sib} size="sm" />
+                      <div className="min-w-0 flex-1">
+                        <div className="font-heritage text-base text-[var(--text-primary)] truncate">
+                          {getFullName(sib)}
+                        </div>
+                        {formatLifespan(sib) && (
+                          <div className="text-xs text-[var(--text-muted)]">
+                            {formatLifespan(sib)}
+                          </div>
+                        )}
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-[var(--text-faint)]" />
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-[var(--text-faint)] italic">
+                  {father || mother
+                    ? 'Sin hermanos registrados todavía.'
+                    : 'Añade primero un padre o madre para registrar hermanos.'}
+                </p>
+              )}
+            </section>
+
+            {/* Children Quick Navigation (sorted oldest -> youngest) */}
+            <section>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
                   Descendientes directos ({children.length})
                 </h3>
+                <button
+                  type="button"
+                  onClick={() => onAddRelative(person.id, 'child')}
+                  className="text-xs font-medium text-[var(--text-accent)] hover:underline flex items-center gap-0.5"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Hijo/a
+                </button>
+              </div>
+              {children.length > 0 ? (
                 <div className="space-y-1.5">
                   {children.map((child) => (
                     <button
@@ -505,15 +573,21 @@ export function ProfileDrawer({
                           {getFullName(child)}
                         </div>
                         {formatLifespan(child) && (
-                          <div className="text-xs text-[var(--text-muted)]">{formatLifespan(child)}</div>
+                          <div className="text-xs text-[var(--text-muted)]">
+                            {formatLifespan(child)}
+                          </div>
                         )}
                       </div>
-                      <ChevronRight className="w-4 h-4 text-[#6d877d]" />
+                      <ChevronRight className="w-4 h-4 text-[var(--text-faint)]" />
                     </button>
                   ))}
                 </div>
-              </section>
-            )}
+              ) : (
+                <p className="text-xs text-[var(--text-faint)] italic">
+                  Sin hijos registrados todavía.
+                </p>
+              )}
+            </section>
 
             {/* Editable Person Form */}
             <form onSubmit={handleSaveDetails} className="space-y-3.5 pt-2 border-t border-[var(--border-subtle)]">

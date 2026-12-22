@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { UserPlus, X } from 'lucide-react';
 import type { FamilyTreeData, Gender, LinkStatus, Person } from '../types/family';
 import { createPerson } from '../api/client';
 import { getFullName } from '../utils/treeLayout';
 
+export type RelativeLinkRole = 'father' | 'mother' | 'child' | 'sibling' | 'spouse' | '';
+
 interface AddPersonModalProps {
   tree: FamilyTreeData;
   defaultLinkPersonId?: string | null;
-  defaultLinkRole?: 'father' | 'mother' | 'child' | 'spouse' | '';
+  defaultLinkRole?: RelativeLinkRole;
   onClose: () => void;
   onCreated: (person: Person, tree: FamilyTreeData) => void;
 }
@@ -29,15 +31,28 @@ export function AddPersonModal({
   const [birthPlace, setBirthPlace] = useState('');
   const [deathDate, setDeathDate] = useState('');
   const [linkToPersonId, setLinkToPersonId] = useState(defaultLinkPersonId || '');
-  const [linkRole, setLinkRole] = useState<'father' | 'mother' | 'child' | 'spouse' | ''>(
+  const [linkRole, setLinkRole] = useState<RelativeLinkRole>(
     defaultLinkRole || (defaultLinkPersonId ? 'father' : '')
   );
+  const [otherParentId, setOtherParentId] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const peopleList = Object.values(tree.people).sort((a, b) =>
     getFullName(a).localeCompare(getFullName(b))
   );
+
+  const linkedTarget = linkToPersonId ? tree.people[linkToPersonId] : undefined;
+
+  // Auto-select the target person's spouse as the other parent when adding a child
+  useEffect(() => {
+    if (linkRole === 'child' && linkedTarget) {
+      const defaultSpouse = linkedTarget.spouseIds.find((sid) => Boolean(tree.people[sid])) || '';
+      setOtherParentId(defaultSpouse);
+    } else {
+      setOtherParentId('');
+    }
+  }, [linkRole, linkToPersonId, linkedTarget, tree.people]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,6 +73,7 @@ export function AddPersonModal({
         deathDate,
         linkToPersonId: linkToPersonId || undefined,
         linkRole: linkToPersonId && linkRole ? linkRole : undefined,
+        otherParentId: linkRole === 'child' && otherParentId ? otherParentId : undefined,
       });
       onCreated(result.person, result.tree);
     } catch (err) {
@@ -78,7 +94,9 @@ export function AddPersonModal({
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)]">
           <div className="flex items-center gap-2">
             <UserPlus className="w-5 h-5 text-[var(--text-accent)]" />
-            <h2 className="font-heritage text-xl text-[var(--text-primary)]">Añadir persona al árbol</h2>
+            <h2 className="font-heritage text-xl text-[var(--text-primary)]">
+              Añadir persona al árbol
+            </h2>
           </div>
           <button
             type="button"
@@ -90,16 +108,18 @@ export function AddPersonModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
+        <form onSubmit={handleSubmit} className="p-5 space-y-3.5 max-h-[82dvh] overflow-y-auto drawer-scroll">
           {error && (
-            <div className="rounded-lg bg-[#361e1e] border border-[#8c4343] px-3 py-2 text-xs text-[#f0b4b4]">
+            <div className="rounded-lg bg-[#361e1e] border border-[#8c4343] px-3 py-2 text-sm text-[#f0b4b4]">
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Nombre *</label>
+              <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">
+                Nombre *
+              </label>
               <input
                 type="text"
                 required
@@ -107,28 +127,32 @@ export function AddPersonModal({
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 placeholder="Ej. Manuel"
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
+                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-[15px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Apellidos</label>
+              <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">
+                Apellidos
+              </label>
               <input
                 type="text"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 placeholder="Ej. Guitián de Noboa"
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
+                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-[15px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Género</label>
+              <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">
+                Género
+              </label>
               <select
                 value={gender}
                 onChange={(e) => setGender(e.target.value as Gender)}
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
+                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-[15px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
               >
                 <option value="male">Masculino</option>
                 <option value="female">Femenino</option>
@@ -136,11 +160,13 @@ export function AddPersonModal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Estado</label>
+              <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">
+                Estado
+              </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as LinkStatus)}
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
+                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-[15px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
               >
                 <option value="confirmed">Confirmado</option>
                 <option value="proposed">Propuesta</option>
@@ -150,71 +176,114 @@ export function AddPersonModal({
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Nacimiento</label>
+              <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">
+                Nacimiento
+              </label>
               <input
                 type="text"
                 value={birthDate}
                 onChange={(e) => setBirthDate(e.target.value)}
-                placeholder="Ej. 1902 o c. 1890"
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
+                placeholder="Ej. 1985-04-12 o 1985"
+                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-[15px] text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Fallecimiento</label>
+              <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">
+                Fallecimiento
+              </label>
               <input
                 type="text"
                 value={deathDate}
                 onChange={(e) => setDeathDate(e.target.value)}
                 placeholder="Vacío si vive"
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
+                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-[15px] text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Lugar de nacimiento</label>
+            <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">
+              Lugar de nacimiento
+            </label>
             <input
               type="text"
               value={birthPlace}
               onChange={(e) => setBirthPlace(e.target.value)}
               placeholder="Ej. Lugo, Galicia"
-              className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
+              className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-[15px] text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
             />
           </div>
 
           {/* Relationship linking */}
-          <div className="pt-2 border-t border-[var(--border-subtle)] grid grid-cols-2 gap-2.5">
-            <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Vínculo con</label>
-              <select
-                value={linkToPersonId}
-                onChange={(e) => setLinkToPersonId(e.target.value)}
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-2.5 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
-              >
-                <option value="">— Sin vincular —</option>
-                {peopleList.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {getFullName(p)}
-                  </option>
-                ))}
-              </select>
+          <div className="pt-3 border-t border-[var(--border-subtle)] space-y-3">
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">
+                  Vínculo con
+                </label>
+                <select
+                  value={linkToPersonId}
+                  onChange={(e) => setLinkToPersonId(e.target.value)}
+                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-2.5 py-2 text-[15px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
+                >
+                  <option value="">— Sin vincular —</option>
+                  {peopleList.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {getFullName(p)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">
+                  Es su...
+                </label>
+                <select
+                  value={linkRole}
+                  disabled={!linkToPersonId}
+                  onChange={(e) => setLinkRole(e.target.value as RelativeLinkRole)}
+                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-2.5 py-2 text-[15px] text-[var(--text-primary)] disabled:opacity-40 focus:outline-none focus:border-[var(--text-accent)]"
+                >
+                  <option value="father">Padre</option>
+                  <option value="mother">Madre</option>
+                  <option value="child">Hijo / Hija</option>
+                  <option value="sibling">Hermano / Hermana</option>
+                  <option value="spouse">Pareja / Cónyuge</option>
+                </select>
+              </div>
             </div>
-            <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Es su...</label>
-              <select
-                value={linkRole}
-                disabled={!linkToPersonId}
-                onChange={(e) =>
-                  setLinkRole(e.target.value as 'father' | 'mother' | 'child' | 'spouse' | '')
-                }
-                className="w-full rounded-lg bg-[#0f1615] border border-[#2f423c] px-2 py-1.5 text-xs text-[#f2ede2] disabled:opacity-40 focus:outline-none focus:border-[#e0c696]"
-              >
-                <option value="father">Padre</option>
-                <option value="mother">Madre</option>
-                <option value="child">Hijo / Hija</option>
-                <option value="spouse">Pareja / Cónyuge</option>
-              </select>
-            </div>
+
+            {/* Co-parent selector when adding a child */}
+            {linkToPersonId && linkRole === 'child' && (
+              <div>
+                <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">
+                  Otro progenitor (
+                  {linkedTarget?.gender === 'female' ? 'padre' : 'madre / otro progenitor'})
+                </label>
+                <select
+                  value={otherParentId}
+                  onChange={(e) => setOtherParentId(e.target.value)}
+                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-2.5 py-2 text-[15px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
+                >
+                  <option value="">— Sin definir —</option>
+                  {peopleList
+                    .filter((p) => p.id !== linkToPersonId)
+                    .map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {getFullName(p)}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            )}
+
+            {linkToPersonId && linkRole === 'sibling' && linkedTarget && (
+              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                Compartirá automáticamente los progenitores de{' '}
+                <strong className="text-[var(--text-primary)]">{getFullName(linkedTarget)}</strong> y
+                se ordenará por fecha de nacimiento (mayores a la izquierda, menores a la derecha).
+              </p>
+            )}
           </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-2">

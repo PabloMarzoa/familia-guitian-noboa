@@ -280,6 +280,7 @@ app.post('/api/people', (req, res) => {
   // Optional automatic linking when adding a relative from the drawer
   const linkToPersonId = sanitizeOptionalId(body.linkToPersonId);
   const linkRole = typeof body.linkRole === 'string' ? body.linkRole : '';
+  const otherParentId = sanitizeOptionalId(body.otherParentId);
 
   if (linkToPersonId && treeData.people[linkToPersonId]) {
     const target = treeData.people[linkToPersonId];
@@ -300,11 +301,28 @@ app.post('/api/people', (req, res) => {
         if (!person.spouseIds.includes(father.id)) person.spouseIds.push(father.id);
       }
     } else if (linkRole === 'child') {
+      const otherParent =
+        otherParentId && otherParentId !== target.id && treeData.people[otherParentId]
+          ? treeData.people[otherParentId]
+          : null;
+
       if (target.gender === 'female') {
         person.motherId = target.id;
+        if (otherParent) person.fatherId = otherParent.id;
       } else {
         person.fatherId = target.id;
+        if (otherParent) person.motherId = otherParent.id;
       }
+
+      if (otherParent) {
+        if (!target.spouseIds.includes(otherParent.id)) target.spouseIds.push(otherParent.id);
+        if (!otherParent.spouseIds.includes(target.id)) otherParent.spouseIds.push(target.id);
+        target.updatedAt = now;
+        otherParent.updatedAt = now;
+      }
+    } else if (linkRole === 'sibling') {
+      person.fatherId = target.fatherId || null;
+      person.motherId = target.motherId || null;
     } else if (linkRole === 'spouse') {
       if (!target.spouseIds.includes(id)) target.spouseIds.push(id);
       if (!person.spouseIds.includes(target.id)) person.spouseIds.push(target.id);
