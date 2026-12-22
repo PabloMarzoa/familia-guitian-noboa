@@ -45,6 +45,7 @@ export interface Person {
   fatherId?: string | null;
   motherId?: string | null;
   spouseIds: string[];
+  siblingIds?: string[];
   photoDocumentId?: string | null;
   notes: PersonNote[];
   documents: PersonDocument[];

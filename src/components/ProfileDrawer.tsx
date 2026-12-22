@@ -500,15 +500,13 @@ export function ProfileDrawer({
                 <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
                   Hermanos ({siblings.length})
                 </h3>
-                {(father || mother) && (
-                  <button
-                    type="button"
-                    onClick={() => onAddRelative(person.id, 'sibling')}
-                    className="text-xs font-medium text-[var(--text-accent)] hover:underline flex items-center gap-0.5"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Hermano/a
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => onAddRelative(person.id, 'sibling')}
+                  className="text-xs font-medium text-[var(--text-accent)] hover:underline flex items-center gap-0.5"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Hermano/a
+                </button>
               </div>
 
               {siblings.length > 0 ? (
@@ -537,9 +535,7 @@ export function ProfileDrawer({
                 </div>
               ) : (
                 <p className="text-xs text-[var(--text-faint)] italic">
-                  {father || mother
-                    ? 'Sin hermanos registrados todavía.'
-                    : 'Añade primero un padre o madre para registrar hermanos.'}
+                  Sin hermanos registrados todavía.
                 </p>
               )}
             </section>

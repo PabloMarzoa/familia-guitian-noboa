@@ -31,8 +31,8 @@ export function AddPersonModal({
   const [birthPlace, setBirthPlace] = useState('');
   const [deathDate, setDeathDate] = useState('');
   const [linkToPersonId, setLinkToPersonId] = useState(defaultLinkPersonId || '');
-  const [linkRole, setLinkRole] = useState<RelativeLinkRole>(
-    defaultLinkRole || (defaultLinkPersonId ? 'father' : '')
+  const [linkRole, setLinkRole] = useState<Exclude<RelativeLinkRole, ''>>(
+    (defaultLinkRole || 'child') as Exclude<RelativeLinkRole, ''>
   );
   const [otherParentId, setOtherParentId] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -44,15 +44,10 @@ export function AddPersonModal({
 
   const linkedTarget = linkToPersonId ? tree.people[linkToPersonId] : undefined;
 
-  // Auto-select the target person's spouse as the other parent when adding a child
+  // Reset optional second parent whenever the role or target person changes
   useEffect(() => {
-    if (linkRole === 'child' && linkedTarget) {
-      const defaultSpouse = linkedTarget.spouseIds.find((sid) => Boolean(tree.people[sid])) || '';
-      setOtherParentId(defaultSpouse);
-    } else {
-      setOtherParentId('');
-    }
-  }, [linkRole, linkToPersonId, linkedTarget, tree.people]);
+    setOtherParentId('');
+  }, [linkRole, linkToPersonId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -241,36 +236,36 @@ export function AddPersonModal({
                 <select
                   value={linkRole}
                   disabled={!linkToPersonId}
-                  onChange={(e) => setLinkRole(e.target.value as RelativeLinkRole)}
+                  onChange={(e) => setLinkRole(e.target.value as Exclude<RelativeLinkRole, ''>)}
                   className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-2.5 py-2 text-[15px] text-[var(--text-primary)] disabled:opacity-40 focus:outline-none focus:border-[var(--text-accent)]"
                 >
-                  <option value="father">Padre</option>
-                  <option value="mother">Madre</option>
                   <option value="child">Hijo / Hija</option>
                   <option value="sibling">Hermano / Hermana</option>
+                  <option value="father">Padre</option>
+                  <option value="mother">Madre</option>
                   <option value="spouse">Pareja / Cónyuge</option>
                 </select>
               </div>
             </div>
 
-            {/* Co-parent selector when adding a child */}
+            {/* Optional co-parent selector when adding a child */}
             {linkToPersonId && linkRole === 'child' && (
               <div>
                 <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">
-                  Otro progenitor (
-                  {linkedTarget?.gender === 'female' ? 'padre' : 'madre / otro progenitor'})
+                  Otro progenitor (opcional)
                 </label>
                 <select
                   value={otherParentId}
                   onChange={(e) => setOtherParentId(e.target.value)}
                   className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-2.5 py-2 text-[15px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
                 >
-                  <option value="">— Sin definir —</option>
+                  <option value="">— Solo colgar de {linkedTarget ? getFullName(linkedTarget) : 'este progenitor'} —</option>
                   {peopleList
                     .filter((p) => p.id !== linkToPersonId)
                     .map((p) => (
                       <option key={p.id} value={p.id}>
                         {getFullName(p)}
+                        {linkedTarget?.spouseIds.includes(p.id) ? ' (pareja)' : ''}
                       </option>
                     ))}
                 </select>

@@ -269,6 +269,7 @@ app.post('/api/people', (req, res) => {
     fatherId: fatherId && treeData.people[fatherId] ? fatherId : null,
     motherId: motherId && treeData.people[motherId] ? motherId : null,
     spouseIds: [],
+    siblingIds: [],
     photoDocumentId: null,
     notes: [],
     documents: [],
@@ -323,6 +324,18 @@ app.post('/api/people', (req, res) => {
     } else if (linkRole === 'sibling') {
       person.fatherId = target.fatherId || null;
       person.motherId = target.motherId || null;
+
+      // Also link via bidirectional siblingIds so siblings work even when parents are not set yet
+      if (!Array.isArray(target.siblingIds)) target.siblingIds = [];
+      const groupIds = new Set([target.id, ...target.siblingIds]);
+      for (const existingId of groupIds) {
+        const member = treeData.people[existingId];
+        if (!member) continue;
+        if (!Array.isArray(member.siblingIds)) member.siblingIds = [];
+        if (!member.siblingIds.includes(id)) member.siblingIds.push(id);
+        if (!person.siblingIds.includes(member.id)) person.siblingIds.push(member.id);
+        member.updatedAt = now;
+      }
     } else if (linkRole === 'spouse') {
       if (!target.spouseIds.includes(id)) target.spouseIds.push(id);
       if (!person.spouseIds.includes(target.id)) person.spouseIds.push(target.id);
@@ -416,6 +429,9 @@ app.delete('/api/people/:id', (req, res) => {
     if (other.motherId === personId) other.motherId = null;
     if (Array.isArray(other.spouseIds)) {
       other.spouseIds = other.spouseIds.filter((sid) => sid !== personId);
+    }
+    if (Array.isArray(other.siblingIds)) {
+      other.siblingIds = other.siblingIds.filter((sid) => sid !== personId);
     }
   }
 

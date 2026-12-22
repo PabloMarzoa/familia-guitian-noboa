@@ -192,13 +192,15 @@ export function compareByBirthDateAsc(a: Person, b: Person): number {
 }
 
 export function getSiblings(data: FamilyTreeData, person: Person): Person[] {
-  if (!person.fatherId && !person.motherId) return [];
+  const directSibIds = new Set(person.siblingIds || []);
   return Object.values(data.people)
     .filter((other) => {
       if (other.id === person.id) return false;
       const sameFather = Boolean(person.fatherId && other.fatherId === person.fatherId);
       const sameMother = Boolean(person.motherId && other.motherId === person.motherId);
-      return sameFather || sameMother;
+      const explicitSibling =
+        directSibIds.has(other.id) || Boolean(other.siblingIds?.includes(person.id));
+      return sameFather || sameMother || explicitSibling;
     })
     .sort(compareByBirthDateAsc);
 }
