@@ -257,9 +257,17 @@ export function buildBottomUpLayout(
   const personOccurrences = new Map<string, number>();
   let maxGen = 0;
 
-  // Direct children of rootPerson (shown in row -1 below root, sorted oldest -> youngest)
+  // Direct children of rootPerson and rootPerson's siblings (shown in row -1 below Gen 0, sorted oldest -> youngest)
+  const rootGenIds = new Set<string>([
+    rootPerson.id,
+    ...getSiblings(data, rootPerson).map((s) => s.id),
+  ]);
   const rootChildren = Object.values(data.people)
-    .filter((p) => p.fatherId === rootPerson.id || p.motherId === rootPerson.id)
+    .filter(
+      (p) =>
+        !rootGenIds.has(p.id) &&
+        ((p.fatherId && rootGenIds.has(p.fatherId)) || (p.motherId && rootGenIds.has(p.motherId)))
+    )
     .sort(compareByBirthDateAsc);
 
   function buildSubtree(
@@ -299,9 +307,8 @@ export function buildBottomUpLayout(
       }
     }
 
-    // Include siblings at Gen 0 (always) and at Gen 1+ when parents are expanded above
-    const extraSiblings =
-      generation === 0 || parents.length > 0 ? getSiblings(data, person) : [];
+    // Always include siblings at every generation (even if parents are collapsed or they have no children)
+    const extraSiblings = getSiblings(data, person);
     const siblingGroup = [person, ...extraSiblings].sort(compareByBirthDateAsc);
 
     for (const sib of siblingGroup) {
@@ -440,13 +447,16 @@ export function buildBottomUpLayout(
 
   const rootNode = flatten(rootInternal);
 
-  // Place direct children of rootPerson in row -1 (below Gen 0), sorted oldest -> youngest
+  // Place direct children of Gen 0 (root & siblings) in row -1 (below Gen 0), sorted oldest -> youngest
   if (rootChildren.length > 0 && rootNode) {
     const childY = getRowY(-1);
     const childrenTotalW =
       rootChildren.length * cardWidth + (rootChildren.length - 1) * hGap;
     const desiredStartX = rootNode.x + rootNode.width / 2 - childrenTotalW / 2;
     const childStartX = Math.max(startX, desiredStartX);
+    const gen0NodesByPersonId = new Map(
+      nodes.filter((n) => n.generation === 0).map((n) => [n.personId, n])
+    );
 
     rootChildren.forEach((child, idx) => {
       const childKey = `root.C.${child.id}`;
@@ -468,17 +478,30 @@ export function buildBottomUpLayout(
       };
       nodes.push(childNode);
 
-      edges.push({
-        id: `${childKey}->${rootNode.nodeKey}`,
-        fromNodeKey: childKey,
-        toNodeKey: rootNode.nodeKey,
-        fromX: childNode.x + childNode.width / 2,
-        fromY: childNode.y,
-        toX: rootNode.x + rootNode.width / 2,
-        toY: rootNode.y + rootNode.height,
-        proposed: child.status === 'proposed',
-        branch: 'root',
-      });
+      const parentNodes: LayoutNode[] = [];
+      if (child.fatherId && gen0NodesByPersonId.has(child.fatherId)) {
+        parentNodes.push(gen0NodesByPersonId.get(child.fatherId)!);
+      }
+      if (child.motherId && gen0NodesByPersonId.has(child.motherId)) {
+        parentNodes.push(gen0NodesByPersonId.get(child.motherId)!);
+      }
+      if (parentNodes.length === 0) {
+        parentNodes.push(rootNode);
+      }
+
+      for (const pNode of parentNodes) {
+        edges.push({
+          id: `${childKey}->${pNode.nodeKey}`,
+          fromNodeKey: childKey,
+          toNodeKey: pNode.nodeKey,
+          fromX: childNode.x + childNode.width / 2,
+          fromY: childNode.y,
+          toX: pNode.x + pNode.width / 2,
+          toY: pNode.y + pNode.height,
+          proposed: child.status === 'proposed',
+          branch: 'root',
+        });
+      }
     });
   }
 
