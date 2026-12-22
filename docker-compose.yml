@@ -16,8 +16,8 @@ services:
     volumes:
       # Volumen persistente gestionado por Docker (conserva datos y archivos al actualizar la imagen).
       # Si prefieres una carpeta visible en tu MiniPC (ej. CasaOS), sustitúyelo por:
-      # - /DATA/AppData/guitian-de-noboa:/app/data
-      - guitian_de_noboa_data:/app/data
+      - /DATA/AppData/guitian-de-noboa:/app/data
+      # - guitian_de_noboa_data:/app/data
 
 volumes:
   guitian_de_noboa_data:
