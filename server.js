@@ -31,7 +31,27 @@ function loadTreeData() {
     return seed;
   }
   const raw = fs.readFileSync(DATA_FILE, 'utf-8');
-  return JSON.parse(raw);
+  const parsed = JSON.parse(raw);
+
+  // Automatic spelling migration for existing PVs created before the rename
+  let migrated = false;
+  if (parsed.familyName === 'Guitián de Novoa' || parsed.familyName === 'Familia Guitián') {
+    parsed.familyName = 'Guitián de Noboa';
+    migrated = true;
+  }
+  if (parsed.people) {
+    for (const person of Object.values(parsed.people)) {
+      if (person && person.lastName === 'Guitián de Novoa') {
+        person.lastName = 'Guitián de Noboa';
+        migrated = true;
+      }
+    }
+  }
+  if (migrated) {
+    saveTreeData(parsed);
+  }
+
+  return parsed;
 }
 
 // Atomic write to prevent corruption on container restart or crash
