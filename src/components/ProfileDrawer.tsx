@@ -750,30 +750,41 @@ export function ProfileDrawer({
               </button>
             </form>
 
-            {/* Certificates Checklist (matching alvarez.page) */}
-            <section className="pt-3 border-t border-[var(--border-subtle)]">
-              <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] mb-2">
+            {/* Certificates Checklist with direct upload action */}
+            <section className="pt-4 border-t border-[var(--border-subtle)]">
+              <h3 className="text-[15px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-3">
                 Certificados
               </h3>
-              <div className="space-y-1.5">
+              <div className="space-y-2.5">
                 {certStatuses.map((cert) => {
                   const matched = person.documents.find((d) => d.category === cert.category);
                   return (
                     <div
                       key={cert.category}
-                      className="flex items-center justify-between rounded-lg bg-[var(--bg-card)] border border-[var(--border-subtle)] px-3 py-2.5 text-sm"
+                      className="flex items-center justify-between gap-3 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] px-4 py-3 text-base"
                     >
-                      <span className="text-[var(--text-secondary)]">{cert.label}</span>
+                      <span className="text-[var(--text-primary)] leading-snug">{cert.label}</span>
                       {matched ? (
                         <button
                           type="button"
                           onClick={() => setActiveTab('documentos')}
-                          className="text-[10.5px] font-medium text-[#82d8b5] hover:underline"
+                          className="shrink-0 rounded-lg bg-[var(--edge-confirmed)]/20 border border-[var(--edge-confirmed)]/40 px-3 py-1.5 text-sm font-semibold text-[var(--text-confirmed)] hover:underline"
                         >
-                          Adjuntado
+                          Ver adjunto
                         </button>
                       ) : (
-                        <span className="text-[10.5px] text-[#7c948a]">Faltante</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDocCategory(cert.category);
+                            setDocTitle(cert.label);
+                            setActiveTab('documentos');
+                          }}
+                          className="shrink-0 rounded-lg bg-[var(--bg-badge)] border border-[var(--border-default)] hover:border-[var(--text-accent)] px-3 py-1.5 text-sm font-medium text-[var(--text-accent)] flex items-center gap-1.5 transition-colors"
+                        >
+                          <Plus className="w-4 h-4" />
+                          Adjuntar
+                        </button>
                       )}
                     </div>
                   );
@@ -783,34 +794,34 @@ export function ProfileDrawer({
 
             {/* Danger Zone: Delete Person (in-app confirmation) */}
             {Object.keys(tree.people).length > 1 && (
-              <section className="pt-3 border-t border-[var(--border-subtle)]">
+              <section className="pt-4 border-t border-[var(--border-subtle)]">
                 {!confirmDeletePerson ? (
                   <button
                     type="button"
                     onClick={() => setConfirmDeletePerson(true)}
-                    className="text-xs text-[#d68989] hover:text-[#f0a8a8] flex items-center gap-1.5"
+                    className="w-full rounded-xl border border-[#b85454]/45 hover:border-[#d66363] bg-[#b85454]/10 hover:bg-[#b85454]/18 px-4 py-3 text-base font-medium text-[#d45f5f] flex items-center justify-center gap-2 transition-colors"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4.5 h-4.5" />
                     Eliminar esta persona del árbol
                   </button>
                 ) : (
-                  <div className="rounded-xl bg-[#311b1b] border border-[#7c3c3c] p-3 space-y-2">
-                    <p className="text-xs text-[#f2c4c4]">
-                      ¿Eliminar a <strong>{getFullName(person)}</strong> y sus archivos adjuntos?
+                  <div className="rounded-xl bg-[#311b1b] border border-[#8c4343] p-4 space-y-3">
+                    <p className="text-base text-[#f5d0d0] leading-relaxed">
+                      ¿Eliminar a <strong>{getFullName(person)}</strong> y todos sus archivos adjuntos?
                     </p>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3">
                       <button
                         type="button"
                         disabled={saving}
                         onClick={handleDeletePerson}
-                        className="rounded-lg bg-[#c44d4d] hover:bg-[#d65b5b] text-white px-3 py-1 text-xs font-medium"
+                        className="rounded-xl bg-[#c44d4d] hover:bg-[#d65b5b] text-white px-5 py-2.5 text-sm font-semibold"
                       >
                         Sí, eliminar
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDeletePerson(false)}
-                        className="rounded-lg bg-[#253330] text-[#cfe0d9] px-3 py-1 text-xs"
+                        className="rounded-xl bg-[#253330] hover:bg-[#314440] text-[#dce8e3] px-5 py-2.5 text-sm font-medium"
                       >
                         Cancelar
                       </button>
