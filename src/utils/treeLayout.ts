@@ -32,32 +32,32 @@ export function getLayoutMetrics(mode: LayoutMode): LayoutMetrics {
   if (mode === 'mobile') {
     return {
       mode,
-      cardWidth: 162,
-      cardHeight: 158,
+      cardWidth: 170,
+      cardHeight: 168,
       hGap: 16,
-      vGap: 60,
-      labelGutter: 96,
+      vGap: 62,
+      labelGutter: 104,
       canvasPadding: 36,
     };
   }
   if (mode === 'tablet') {
     return {
       mode,
-      cardWidth: 192,
-      cardHeight: 154,
+      cardWidth: 204,
+      cardHeight: 164,
       hGap: 22,
-      vGap: 68,
-      labelGutter: 204,
+      vGap: 70,
+      labelGutter: 218,
       canvasPadding: 56,
     };
   }
   return {
     mode,
-    cardWidth: 266,
-    cardHeight: 118,
+    cardWidth: 280,
+    cardHeight: 128,
     hGap: 28,
-    vGap: 76,
-    labelGutter: 230,
+    vGap: 78,
+    labelGutter: 248,
     canvasPadding: 90,
   };
 }

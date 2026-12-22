@@ -429,7 +429,7 @@ export function ProfileDrawer({
             {/* Parents Quick Navigation */}
             <section>
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8ea59b]">
+                <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
                   Padres
                 </h3>
                 <div className="flex items-center gap-1.5">
@@ -504,7 +504,7 @@ export function ProfileDrawer({
             {/* Children Quick Navigation */}
             {children.length > 0 && (
               <section>
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8ea59b] mb-2">
+                <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] mb-2">
                   Descendientes directos ({children.length})
                 </h3>
                 <div className="space-y-1.5">
@@ -533,38 +533,38 @@ export function ProfileDrawer({
 
             {/* Editable Person Form */}
             <form onSubmit={handleSaveDetails} className="space-y-3.5 pt-2 border-t border-[var(--border-subtle)]">
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e0c696]">
+              <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--text-accent)]">
                 Editar ficha
               </h3>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Nombre</label>
+                  <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">Nombre</label>
                   <input
                     type="text"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Apellidos</label>
+                  <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">Apellidos</label>
                   <input
                     type="text"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Género</label>
+                  <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">Género</label>
                   <select
                     value={gender}
                     onChange={(e) => setGender(e.target.value as Gender)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
                   >
                     <option value="male">Masculino</option>
                     <option value="female">Femenino</option>
@@ -572,11 +572,11 @@ export function ProfileDrawer({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Estado del vínculo</label>
+                  <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">Estado del vínculo</label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as LinkStatus)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
                   >
                     <option value="confirmed">Confirmado</option>
                     <option value="proposed">Propuesta (por verificar)</option>
@@ -586,80 +586,80 @@ export function ProfileDrawer({
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Fecha nacimiento</label>
+                  <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">Fecha nacimiento</label>
                   <input
                     type="text"
                     value={birthDate}
                     onChange={(e) => setBirthDate(e.target.value)}
                     placeholder="Ej. 1928-04-03 o c. 1898"
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Lugar nacimiento</label>
+                  <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">Lugar nacimiento</label>
                   <input
                     type="text"
                     value={birthPlace}
                     onChange={(e) => setBirthPlace(e.target.value)}
                     placeholder="Ej. Bóveda, Lugo"
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Fecha fallecimiento</label>
+                  <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">Fecha fallecimiento</label>
                   <input
                     type="text"
                     value={deathDate}
                     onChange={(e) => setDeathDate(e.target.value)}
                     placeholder="Vacío si vive"
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Lugar fallecimiento</label>
+                  <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">Lugar fallecimiento</label>
                   <input
                     type="text"
                     value={deathPlace}
                     onChange={(e) => setDeathPlace(e.target.value)}
                     placeholder="Ej. Lugo, Galicia"
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Profesión / Rol</label>
+                <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">Profesión / Rol</label>
                 <input
                   type="text"
                   value={occupation}
                   onChange={(e) => setOccupation(e.target.value)}
                   placeholder="Ej. Carpintero, maestra..."
-                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
+                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Biografía / Resumen</label>
+                <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">Biografía / Resumen</label>
                 <textarea
                   rows={3}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="Resumen biográfico, anécdotas o contexto familiar..."
-                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)] resize-y"
+                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)] resize-y"
                 />
               </div>
 
               {/* Link existing parents */}
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Vincular padre</label>
+                  <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">Vincular padre</label>
                   <select
                     value={fatherId}
                     onChange={(e) => setFatherId(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-2.5 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
                   >
                     <option value="">— Ninguno —</option>
                     {otherPeople.map((p) => (
@@ -670,11 +670,11 @@ export function ProfileDrawer({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Vincular madre</label>
+                  <label className="block text-sm font-medium text-[var(--text-muted)] mb-1.5">Vincular madre</label>
                   <select
                     value={motherId}
                     onChange={(e) => setMotherId(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-2.5 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
                   >
                     <option value="">— Ninguna —</option>
                     {otherPeople.map((p) => (
@@ -698,7 +698,7 @@ export function ProfileDrawer({
 
             {/* Certificates Checklist (matching alvarez.page) */}
             <section className="pt-3 border-t border-[var(--border-subtle)]">
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8ea59b] mb-2">
+              <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] mb-2">
                 Certificados
               </h3>
               <div className="space-y-1.5">
@@ -775,7 +775,7 @@ export function ProfileDrawer({
               onSubmit={handleAddNote}
               className="rounded-xl bg-[var(--bg-surface-alt)] border border-[var(--border-subtle)] p-3.5 space-y-2.5"
             >
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e0c696]">
+              <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--text-accent)]">
                 Nueva nota o apunte histórico
               </h3>
 
@@ -802,7 +802,7 @@ export function ProfileDrawer({
                 value={noteContent}
                 onChange={(e) => setNoteContent(e.target.value)}
                 placeholder="Escribe aquí la nota, historia familiar, transcripción o dato de investigación..."
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)] resize-y"
+                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)] resize-y"
               />
 
               <input
@@ -810,7 +810,7 @@ export function ProfileDrawer({
                 value={noteSource}
                 onChange={(e) => setNoteSource(e.target.value)}
                 placeholder="Fuente (ej. Registro Civil, Archivo Diocesano, Tradición oral)"
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
+                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
               />
 
               <button
@@ -837,12 +837,12 @@ export function ProfileDrawer({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         {note.date && (
-                          <span className="inline-block text-[10.5px] font-semibold text-[#e0c696] mr-2">
+                          <span className="inline-block text-xs font-semibold text-[var(--text-accent)] mr-2">
                             {note.date}
                           </span>
                         )}
                         {note.title && (
-                          <span className="font-heritage text-sm text-[#f3eee4] font-medium">
+                          <span className="font-heritage text-base text-[var(--text-primary)] font-medium">
                             {note.title}
                           </span>
                         )}
@@ -851,16 +851,16 @@ export function ProfileDrawer({
                         type="button"
                         onClick={() => handleDeleteNote(note.id)}
                         title="Eliminar nota"
-                        className="text-[#799187] hover:text-[#e59898] p-0.5"
+                        className="text-[var(--text-muted)] hover:text-[#e59898] p-1"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                    <p className="text-xs leading-relaxed text-[var(--text-secondary)] whitespace-pre-wrap">
+                    <p className="text-sm leading-relaxed text-[var(--text-secondary)] whitespace-pre-wrap">
                       {note.content}
                     </p>
                     {note.source && (
-                      <div className="text-[10.5px] text-[#869f95] pt-1 border-t border-[#243430]">
+                      <div className="text-xs font-medium text-[var(--text-muted)] pt-1.5 border-t border-[var(--border-subtle)]">
                         Fuente · {note.source}
                       </div>
                     )}
@@ -878,7 +878,7 @@ export function ProfileDrawer({
               onSubmit={handleUploadDocument}
               className="rounded-xl bg-[var(--bg-surface-alt)] border border-[var(--border-subtle)] p-3.5 space-y-2.5"
             >
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e0c696]">
+              <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--text-accent)]">
                 Adjuntar documento o fotografía
               </h3>
 
@@ -909,7 +909,7 @@ export function ProfileDrawer({
                 value={docTitle}
                 onChange={(e) => setDocTitle(e.target.value)}
                 placeholder="Título del documento (ej. Partida de nacimiento 1928)"
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
+                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
               />
 
               <div className="grid grid-cols-2 gap-2">
@@ -939,7 +939,7 @@ export function ProfileDrawer({
                 value={docDescription}
                 onChange={(e) => setDocDescription(e.target.value)}
                 placeholder="Descripción o transcripción breve (opcional)"
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)] resize-y"
+                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2.5 text-[15px] text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)] resize-y"
               />
 
               {docFile && docFile.type.startsWith('image/') && (
@@ -997,11 +997,11 @@ export function ProfileDrawer({
                             ) : (
                               <FileText className="w-3.5 h-3.5 text-[#82d8b5] shrink-0" />
                             )}
-                            <span className="text-xs font-medium text-[#f2ede2] truncate">
+                            <span className="text-sm font-medium text-[var(--text-primary)] truncate">
                               {doc.title}
                             </span>
                           </div>
-                          <div className="text-[10.5px] text-[#869f95] mt-0.5">
+                          <div className="text-xs text-[var(--text-muted)] mt-0.5">
                             {DOCUMENT_CATEGORY_LABELS[doc.category]}
                             {doc.date ? ` · ${doc.date}` : ''} · {formatBytes(doc.size)}
                           </div>
@@ -1042,7 +1042,7 @@ export function ProfileDrawer({
                       </div>
 
                       {doc.description && (
-                        <p className="text-[11.5px] text-[#bfd1c9] leading-relaxed">
+                        <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
                           {doc.description}
                         </p>
                       )}

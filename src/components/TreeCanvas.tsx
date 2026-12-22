@@ -518,16 +518,16 @@ export function TreeCanvas({
             >
               <div className="flex items-center gap-2 border-l-2 border-[var(--border-default)] pl-2.5">
                 {useCompactGenLabels ? (
-                  <span className="text-[12.5px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase">
+                  <span className="text-[14px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase">
                     {row.shortLabel}
                   </span>
                 ) : (
                   <>
-                    <span className="text-[15px] font-semibold tracking-wider text-[var(--text-accent)]">
+                    <span className="text-[16px] font-semibold tracking-wider text-[var(--text-accent)]">
                       {row.numberLabel}
                     </span>
                     <span className="text-[var(--border-default)]">|</span>
-                    <span className="text-[12.5px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase">
+                    <span className="text-[14px] font-medium tracking-[0.15em] text-[var(--text-muted)] uppercase">
                       {row.fullLabel}
                     </span>
                   </>
@@ -606,9 +606,9 @@ export function TreeCanvas({
           {/* LEFT: Full Legend Pill on Desktop; Compact 48x48 '?' Button on Mobile/Tablet */}
           <div className="pointer-events-auto justify-self-start">
             {isDesktop ? (
-              <div className="flex items-center gap-3 rounded-full bg-[var(--bg-surface-alpha)] border border-[var(--border-default)] px-4 py-2 text-xs text-[var(--text-muted)] shadow-lg backdrop-blur-md select-none heritage-panel whitespace-nowrap">
+              <div className="flex items-center gap-3.5 rounded-full bg-[var(--bg-surface-alpha)] border border-[var(--border-default)] px-5 py-2.5 text-sm font-medium text-[var(--text-muted)] shadow-lg backdrop-blur-md select-none heritage-panel whitespace-nowrap">
                 <span className="inline-flex items-center gap-2">
-                  <span className="inline-block w-5 h-[2px] bg-[var(--edge-confirmed)]" />
+                  <span className="inline-block w-5 h-[2.5px] bg-[var(--edge-confirmed)]" />
                   Confirmado
                 </span>
                 <span className="text-[var(--border-default)]">·</span>
@@ -638,37 +638,37 @@ export function TreeCanvas({
                       : 'bg-[var(--bg-surface-alpha)] border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  <HelpCircle className="w-5 h-5" />
+                  <HelpCircle className="w-5.5 h-5.5" />
                 </button>
 
                 {showLegendPopover && (
-                  <div className="absolute bottom-14 left-0 w-72 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] p-3.5 shadow-2xl space-y-2.5 text-sm heritage-panel">
+                  <div className="absolute bottom-15 left-0 w-80 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] p-4 shadow-2xl space-y-3 text-base heritage-panel">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      <span className="text-sm font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                         Leyenda
                       </span>
                       <button
                         type="button"
                         onClick={() => setShowLegendPopover(false)}
-                        className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                        className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1"
                       >
-                        <X className="w-4 h-4" />
+                        <X className="w-5 h-5" />
                       </button>
                     </div>
-                    <div className="space-y-1.5 text-[var(--text-secondary)]">
-                      <div className="flex items-center gap-2.5">
-                        <span className="inline-block w-6 h-[2px] bg-[var(--edge-confirmed)]" />
+                    <div className="space-y-2 text-[var(--text-secondary)]">
+                      <div className="flex items-center gap-3">
+                        <span className="inline-block w-6 h-[2.5px] bg-[var(--edge-confirmed)]" />
                         <span>Filiación confirmada</span>
                       </div>
-                      <div className="flex items-center gap-2.5 text-[var(--text-proposed)]">
+                      <div className="flex items-center gap-3 text-[var(--text-proposed)]">
                         <span className="inline-block w-6 border-t-2 border-dashed border-[var(--edge-proposed)]" />
                         <span>Vínculo propuesto (sin confirmar)</span>
                       </div>
-                      <div className="text-xs text-[var(--text-accent)] pt-1">
+                      <div className="text-sm text-[var(--text-accent)] pt-1">
                         Nivel actual: <strong>{TIER_LABELS[tier]}</strong> ({Math.round(zoom * 100)}%)
                       </div>
                     </div>
-                    <p className="text-xs text-[var(--text-muted)] border-t border-[var(--border-subtle)] pt-2 leading-relaxed">
+                    <p className="text-sm text-[var(--text-muted)] border-t border-[var(--border-subtle)] pt-2.5 leading-relaxed">
                       Arrastra para moverte. Pellizca con dos dedos o usa los botones para acercar y cambiar el detalle de las tarjetas.
                     </p>
                   </div>
@@ -681,7 +681,7 @@ export function TreeCanvas({
           <div
             onPointerDown={(e) => e.stopPropagation()}
             className={`pointer-events-auto justify-self-center flex items-center rounded-full bg-[var(--bg-surface-alpha)] border border-[var(--border-default)] shadow-2xl backdrop-blur-md heritage-panel ${
-              isMobile ? 'gap-0.5 px-1.5 py-1.5' : 'gap-1.5 px-2.5 py-2'
+              isMobile ? 'gap-0.5 px-2 py-1.5' : 'gap-1.5 px-3 py-2'
             }`}
           >
         <button
@@ -689,16 +689,16 @@ export function TreeCanvas({
           onClick={() => zoomAtPoint(zoom * 0.89, viewport.width / 2, viewport.height / 2)}
           title="Alejar (-)"
           aria-label="Alejar"
-          className="h-10 w-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-primary)] transition-colors"
+          className="h-11 w-11 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-primary)] transition-colors"
         >
-          <Minus className="w-4.5 h-4.5" />
+          <Minus className="w-5 h-5" />
         </button>
 
         <button
           type="button"
           onClick={() => zoomAtPoint(1, viewport.width / 2, viewport.height / 2)}
           title="Restablecer zoom al 100%"
-          className="min-w-[52px] h-10 px-2 rounded-full text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-pill-hover)] transition-colors tabular-nums"
+          className="min-w-[58px] h-11 px-2.5 rounded-full text-[15px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-pill-hover)] transition-colors tabular-nums"
         >
           {Math.round(zoom * 100)}%
         </button>
@@ -708,9 +708,9 @@ export function TreeCanvas({
           onClick={() => zoomAtPoint(zoom * 1.12, viewport.width / 2, viewport.height / 2)}
           title="Acercar (+)"
           aria-label="Acercar"
-          className="h-10 w-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-primary)] transition-colors"
+          className="h-11 w-11 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-primary)] transition-colors"
         >
-          <Plus className="w-4.5 h-4.5" />
+          <Plus className="w-5 h-5" />
         </button>
 
         <div className="w-px h-6 bg-[var(--border-subtle)] mx-0.5 sm:mx-1" />
@@ -721,10 +721,10 @@ export function TreeCanvas({
           title="Ajustar árbol a pantalla (0)"
           aria-label="Ajustar árbol"
           className={`${
-            isMobile ? 'h-10 w-10 justify-center' : 'h-10 px-3.5 gap-2'
-          } rounded-full flex items-center text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-primary)] transition-colors`}
+            isMobile ? 'h-11 w-11 justify-center' : 'h-11 px-4 gap-2'
+          } rounded-full flex items-center text-[15px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-primary)] transition-colors`}
         >
-          <Scan className="w-4.5 h-4.5" />
+          <Scan className="w-5 h-5" />
           {isDesktop && <span>Ajustar</span>}
         </button>
 
@@ -734,9 +734,9 @@ export function TreeCanvas({
             onClick={centerOnRoot}
             title="Centrar en persona inicial (Inicio)"
             aria-label="Centrar en persona inicial"
-            className="h-10 w-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-accent)] transition-colors"
+            className="h-11 w-11 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-accent)] transition-colors"
           >
-            <Crosshair className="w-4.5 h-4.5" />
+            <Crosshair className="w-5 h-5" />
           </button>
         )}
 
@@ -745,12 +745,12 @@ export function TreeCanvas({
             type="button"
             onClick={collapsedKeys.size > 0 ? handleExpandAll : handleCollapseAll}
             title={collapsedKeys.size > 0 ? 'Expandir todas las ramas' : 'Contraer ramas superiores'}
-            className="h-10 w-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-primary)] transition-colors"
+            className="h-11 w-11 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-primary)] transition-colors"
           >
             {collapsedKeys.size > 0 ? (
-              <ChevronsUpDown className="w-4.5 h-4.5" />
+              <ChevronsUpDown className="w-5 h-5" />
             ) : (
-              <ChevronsDownUp className="w-4.5 h-4.5" />
+              <ChevronsDownUp className="w-5 h-5" />
             )}
           </button>
         )}
@@ -769,44 +769,44 @@ export function TreeCanvas({
             title="Buscar y resaltar ramas"
             aria-label="Resaltar ramas"
             className={`${
-              isMobile ? 'h-10 w-10 justify-center' : 'h-10 px-3.5 gap-2'
-            } rounded-full flex items-center text-sm transition-colors ${
+              isMobile ? 'h-11 w-11 justify-center' : 'h-11 px-4 gap-2'
+            } rounded-full flex items-center text-[15px] font-medium transition-colors ${
               anyFilterActive || showFilterPopover
                 ? 'bg-[var(--bg-card-root)] text-[var(--text-accent)] border border-[var(--border-root)]'
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Filter className="w-4.5 h-4.5" />
+            <Filter className="w-5 h-5" />
             {isDesktop && <span>Resaltar</span>}
           </button>
 
           {showFilterPopover && (
-            <div className="absolute bottom-14 left-1/2 -translate-x-1/2 w-68 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] p-3.5 shadow-2xl heritage-panel">
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">
+            <div className="absolute bottom-15 left-1/2 -translate-x-1/2 w-80 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] p-4 shadow-2xl heritage-panel">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-sm uppercase tracking-wider text-[var(--text-muted)] font-semibold">
                   Resaltar ({Object.keys(tree.people).length} perfiles)
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowFilterPopover(false)}
-                  className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="relative mb-2.5">
-                <Search className="w-4 h-4 text-[var(--text-faint)] absolute left-3 top-1/2 -translate-y-1/2" />
+              <div className="relative mb-3">
+                <Search className="w-4.5 h-4.5 text-[var(--text-faint)] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filtrar por nombre o lugar..."
-                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] pl-9 pr-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
+                  className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-input)] pl-10 pr-3 py-2.5 text-[15px] text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-2 gap-2">
                 {(
                   [
                     ['all', 'Todas las ramas'],
@@ -819,7 +819,7 @@ export function TreeCanvas({
                     key={mode}
                     type="button"
                     onClick={() => setHighlightMode(mode)}
-                    className={`rounded-lg px-2.5 py-2 text-xs text-left transition-colors ${
+                    className={`rounded-xl px-3 py-2.5 text-sm text-left transition-colors ${
                       highlightMode === mode
                         ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-semibold'
                         : 'bg-[var(--bg-badge)] text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)]'
@@ -840,9 +840,9 @@ export function TreeCanvas({
               type="button"
               onClick={onOpenNewPersonModal}
               title="Añadir nueva persona al árbol"
-              className="h-10 px-4 rounded-full flex items-center gap-2 text-sm font-semibold bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] transition-colors"
+              className="h-11 px-5 rounded-full flex items-center gap-2 text-[15px] font-semibold bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] transition-colors"
             >
-              <UserPlus className="w-4 h-4" />
+              <UserPlus className="w-4.5 h-4.5" />
               <span>Añadir</span>
             </button>
 
@@ -850,18 +850,18 @@ export function TreeCanvas({
               href="/api/export"
               download="guitian-de-noboa-backup.json"
               title="Descargar copia de seguridad JSON"
-              className="h-10 w-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-primary)] transition-colors"
+              className="h-11 w-11 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-primary)] transition-colors"
             >
-              <Download className="w-4.5 h-4.5" />
+              <Download className="w-5 h-5" />
             </a>
 
             <button
               type="button"
               onClick={toggleFullscreen}
               title="Pantalla completa"
-              className="h-10 w-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-primary)] transition-colors"
+              className="h-11 w-11 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-primary)] transition-colors"
             >
-              {isFullscreen ? <Minimize2 className="w-4.5 h-4.5" /> : <Maximize2 className="w-4.5 h-4.5" />}
+              {isFullscreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
             </button>
           </>
         ) : (
@@ -874,17 +874,17 @@ export function TreeCanvas({
                 setShowFilterPopover(false);
                 setShowLegendPopover(false);
               }}
-              className={`h-10 w-10 rounded-full flex items-center justify-center transition-colors ${
+              className={`h-11 w-11 rounded-full flex items-center justify-center transition-colors ${
                 showMorePopover
                   ? 'bg-[var(--bg-pill-hover)] text-[var(--text-accent)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <Ellipsis className="w-5 h-5" />
+              <Ellipsis className="w-5.5 h-5.5" />
             </button>
 
             {showMorePopover && (
-              <div className="absolute bottom-14 right-0 w-60 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] p-2 shadow-2xl space-y-1 text-sm heritage-panel">
+              <div className="absolute bottom-15 right-0 w-68 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] p-2.5 shadow-2xl space-y-1 text-[15px] heritage-panel">
                 {isMobile && (
                   <button
                     type="button"
@@ -892,9 +892,9 @@ export function TreeCanvas({
                       centerOnRoot();
                       setShowMorePopover(false);
                     }}
-                    className="w-full rounded-xl px-3 py-2.5 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] flex items-center gap-2.5"
+                    className="w-full rounded-xl px-3.5 py-3 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] flex items-center gap-3"
                   >
-                    <Crosshair className="w-4 h-4 text-[var(--text-accent)]" />
+                    <Crosshair className="w-5 h-5 text-[var(--text-accent)]" />
                     Centrar persona inicial
                   </button>
                 )}
@@ -906,16 +906,16 @@ export function TreeCanvas({
                     else handleCollapseAll();
                     setShowMorePopover(false);
                   }}
-                  className="w-full rounded-xl px-3 py-2.5 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] flex items-center gap-2.5"
+                  className="w-full rounded-xl px-3.5 py-3 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] flex items-center gap-3"
                 >
                   {collapsedKeys.size > 0 ? (
                     <>
-                      <ChevronsUpDown className="w-4 h-4 text-[var(--text-accent)]" />
+                      <ChevronsUpDown className="w-5 h-5 text-[var(--text-accent)]" />
                       Abrir toda la ascendencia
                     </>
                   ) : (
                     <>
-                      <ChevronsDownUp className="w-4 h-4 text-[var(--text-muted)]" />
+                      <ChevronsDownUp className="w-5 h-5 text-[var(--text-muted)]" />
                       Contraer ramas superiores
                     </>
                   )}
@@ -925,9 +925,9 @@ export function TreeCanvas({
                   href="/api/export"
                   download="guitian-de-noboa-backup.json"
                   onClick={() => setShowMorePopover(false)}
-                  className="w-full rounded-xl px-3 py-2.5 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] flex items-center gap-2.5"
+                  className="w-full rounded-xl px-3.5 py-3 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] flex items-center gap-3"
                 >
-                  <Download className="w-4 h-4 text-[var(--text-muted)]" />
+                  <Download className="w-5 h-5 text-[var(--text-muted)]" />
                   Exportar copia JSON
                 </a>
 
@@ -937,16 +937,16 @@ export function TreeCanvas({
                     toggleFullscreen();
                     setShowMorePopover(false);
                   }}
-                  className="w-full rounded-xl px-3 py-2.5 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] flex items-center gap-2.5"
+                  className="w-full rounded-xl px-3.5 py-3 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] flex items-center gap-3"
                 >
                   {isFullscreen ? (
                     <>
-                      <Minimize2 className="w-4 h-4 text-[var(--text-muted)]" />
+                      <Minimize2 className="w-5 h-5 text-[var(--text-muted)]" />
                       Salir de pantalla completa
                     </>
                   ) : (
                     <>
-                      <Maximize2 className="w-4 h-4 text-[var(--text-muted)]" />
+                      <Maximize2 className="w-5 h-5 text-[var(--text-muted)]" />
                       Pantalla completa
                     </>
                   )}

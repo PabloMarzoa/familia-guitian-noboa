@@ -196,31 +196,31 @@ export function PersonCard({
       {(tier === 'standard' || tier === 'detail') && isCompactPortrait && (
         <div className="w-full flex flex-col items-center text-center min-w-0">
           <PersonAvatar person={person} size="sm" />
-          <div className="font-heritage text-[14.5px] leading-tight font-medium text-[var(--text-primary)] line-clamp-2 mt-1.5 w-full">
+          <div className="font-heritage text-[15.5px] leading-tight font-medium text-[var(--text-primary)] line-clamp-2 mt-1.5 w-full">
             {fullName}
           </div>
           {lifespan && (
-            <div className="text-[12px] text-[var(--text-muted)] mt-0.5 truncate w-full">
+            <div className="text-[13px] text-[var(--text-muted)] mt-0.5 truncate w-full">
               {lifespan}
             </div>
           )}
           {tier === 'detail' && location && (
-            <div className="flex items-center justify-center gap-1 text-[11px] text-[var(--text-faint)] mt-0.5 w-full">
-              <MapPin className="w-3 h-3 shrink-0 text-[var(--text-accent-soft)]" />
+            <div className="flex items-center justify-center gap-1 text-[12px] text-[var(--text-faint)] mt-0.5 w-full">
+              <MapPin className="w-3.5 h-3.5 shrink-0 text-[var(--text-accent-soft)]" />
               <span className="truncate">{location}</span>
             </div>
           )}
           {(notesCount > 0 || docsCount > 0) && (
             <div className="flex items-center justify-center gap-2.5 mt-1">
               {notesCount > 0 && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-accent)]">
-                  <StickyNote className="w-3 h-3" />
+                <span className="inline-flex items-center gap-1 text-[12px] text-[var(--text-accent)]">
+                  <StickyNote className="w-3.5 h-3.5" />
                   {notesCount}
                 </span>
               )}
               {docsCount > 0 && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-doc-badge)]">
-                  <FileText className="w-3 h-3" />
+                <span className="inline-flex items-center gap-1 text-[12px] text-[var(--text-doc-badge)]">
+                  <FileText className="w-3.5 h-3.5" />
                   {docsCount}
                 </span>
               )}
@@ -233,38 +233,38 @@ export function PersonCard({
         <div className="w-full flex items-center gap-3.5 min-w-0">
           <PersonAvatar person={person} size="md" />
           <div className="min-w-0 flex-1">
-            <div className="font-heritage text-[17px] leading-tight font-medium text-[var(--text-primary)] truncate">
+            <div className="font-heritage text-[18px] leading-tight font-medium text-[var(--text-primary)] truncate">
               {fullName}
             </div>
 
             {lifespan && (
-              <div className="text-[13px] text-[var(--text-muted)] mt-0.5 truncate">{lifespan}</div>
+              <div className="text-[14px] text-[var(--text-muted)] mt-0.5 truncate">{lifespan}</div>
             )}
 
             {((tier === 'standard' && generation <= 1) || tier === 'detail') && location && (
-              <div className="flex items-center gap-1 text-[12px] text-[var(--text-faint)] mt-1 truncate">
+              <div className="flex items-center gap-1 text-[13px] text-[var(--text-faint)] mt-1 truncate">
                 <MapPin className="w-3.5 h-3.5 shrink-0 text-[var(--text-accent-soft)]" />
                 <span className="truncate">{location}</span>
               </div>
             )}
 
             {tier === 'detail' && person.occupation && (
-              <div className="text-[11.5px] text-[var(--text-secondary)] mt-0.5 truncate italic">
+              <div className="text-[12.5px] text-[var(--text-secondary)] mt-0.5 truncate italic">
                 {person.occupation}
               </div>
             )}
 
             {(notesCount > 0 || docsCount > 0) && (
-              <div className="flex items-center gap-2.5 mt-1">
+              <div className="flex items-center gap-3 mt-1">
                 {notesCount > 0 && (
-                  <span className="inline-flex items-center gap-1 text-[11.5px] text-[var(--text-accent)]">
-                    <StickyNote className="w-3 h-3" />
+                  <span className="inline-flex items-center gap-1 text-[12.5px] text-[var(--text-accent)]">
+                    <StickyNote className="w-3.5 h-3.5" />
                     {notesCount}
                   </span>
                 )}
                 {docsCount > 0 && (
-                  <span className="inline-flex items-center gap-1 text-[11.5px] text-[var(--text-doc-badge)]">
-                    <FileText className="w-3 h-3" />
+                  <span className="inline-flex items-center gap-1 text-[12.5px] text-[var(--text-doc-badge)]">
+                    <FileText className="w-3.5 h-3.5" />
                     {docsCount}
                   </span>
                 )}
