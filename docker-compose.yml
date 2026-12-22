@@ -1,0 +1,24 @@
+name: guitian-de-novoa
+
+services:
+  guitian-de-novoa:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pmarzoa/guitian-de-novoa:latest
+    container_name: guitian-de-novoa
+    restart: unless-stopped
+    ports:
+      - "9099:8080"
+    environment:
+      - PORT=8080
+      - DATA_DIR=/app/data
+    volumes:
+      # Volumen persistente gestionado por Docker (conserva datos y archivos al actualizar la imagen).
+      # Si prefieres una carpeta visible en tu MiniPC (ej. CasaOS), sustitúyelo por:
+      # - /DATA/AppData/guitian-de-novoa:/app/data
+      - guitian_de_novoa_data:/app/data
+
+volumes:
+  guitian_de_novoa_data:
+    name: guitian_de_novoa_data
