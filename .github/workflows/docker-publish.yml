@@ -40,6 +40,6 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/guitian-de-novoa:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/guitian-de-novoa:${{ steps.pkg_version.outputs.version }}
-            ${{ secrets.DOCKERHUB_USERNAME }}/guitian-de-novoa:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/guitian-de-noboa:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/guitian-de-noboa:${{ steps.pkg_version.outputs.version }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/guitian-de-noboa:${{ github.sha }}

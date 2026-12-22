@@ -8,7 +8,7 @@ import { AddPersonModal } from './components/AddPersonModal';
 
 type ThemeMode = 'light' | 'dark';
 
-const THEME_STORAGE_KEY = 'guitian-de-novoa-theme';
+const THEME_STORAGE_KEY = 'guitian-de-noboa-theme';
 
 function getInitialTheme(): ThemeMode {
   try {

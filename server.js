@@ -187,7 +187,7 @@ app.get('/api/tree', (_req, res) => {
 // Export full JSON backup
 app.get('/api/export', (_req, res) => {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Content-Disposition', 'attachment; filename="guitian-de-novoa-backup.json"');
+  res.setHeader('Content-Disposition', 'attachment; filename="guitian-de-noboa-backup.json"');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cache-Control', 'no-store');
   res.send(JSON.stringify(treeData, null, 2));
@@ -601,5 +601,5 @@ if (fs.existsSync(STATIC_DIR)) {
 }
 
 app.listen(PORT, HOST, () => {
-  console.log(`Guitián de Novoa server listening on http://${HOST}:${PORT} (DATA_DIR=${DATA_DIR})`);
+  console.log(`Guitián de Noboa server listening on http://${HOST}:${PORT} (DATA_DIR=${DATA_DIR})`);
 });

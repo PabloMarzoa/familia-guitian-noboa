@@ -116,7 +116,7 @@ export function AddPersonModal({
                 type="text"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                placeholder="Ej. Guitián de Novoa"
+                placeholder="Ej. Guitián de Noboa"
                 className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
               />
             </div>

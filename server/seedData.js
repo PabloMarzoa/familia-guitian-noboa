@@ -5,14 +5,14 @@ export function createSeedData() {
     'p-root': {
       id: 'p-root',
       firstName: 'Persona Inicial',
-      lastName: 'Guitián de Novoa',
+      lastName: 'Guitián de Noboa',
       gender: 'male',
       birthDate: '1988-05-14',
       birthPlace: 'Lugo, Galicia',
       deathDate: '',
       deathPlace: '',
       occupation: 'Miembro de la familia',
-      bio: 'Persona raíz de ejemplo para comenzar el árbol de Guitián de Novoa. Puedes editar cualquier dato, añadir notas o adjuntar documentos desde este panel.',
+      bio: 'Persona raíz de ejemplo para comenzar el árbol de Guitián de Noboa. Puedes editar cualquier dato, añadir notas o adjuntar documentos desde este panel.',
       status: 'confirmed',
       fatherId: 'p-father',
       motherId: 'p-mother',
@@ -25,7 +25,7 @@ export function createSeedData() {
           title: 'Inicio del archivo familiar',
           content:
             'Haz clic en cualquier tarjeta para editar datos, añadir notas históricas o subir fotografías y certificados. Todos los cambios se guardan en el volumen persistente.',
-          source: 'Archivo Guitián de Novoa',
+          source: 'Archivo Guitián de Noboa',
           createdAt: now,
         },
       ],
@@ -274,7 +274,7 @@ export function createSeedData() {
 
   return {
     version: 1,
-    familyName: 'Guitián de Novoa',
+    familyName: 'Guitián de Noboa',
     rootPersonId: 'p-root',
     people,
     updatedAt: now,

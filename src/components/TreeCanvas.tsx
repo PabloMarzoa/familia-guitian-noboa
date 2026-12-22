@@ -848,7 +848,7 @@ export function TreeCanvas({
 
             <a
               href="/api/export"
-              download="guitian-de-novoa-backup.json"
+              download="guitian-de-noboa-backup.json"
               title="Descargar copia de seguridad JSON"
               className="h-10 w-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] hover:text-[var(--text-primary)] transition-colors"
             >
@@ -923,7 +923,7 @@ export function TreeCanvas({
 
                 <a
                   href="/api/export"
-                  download="guitian-de-novoa-backup.json"
+                  download="guitian-de-noboa-backup.json"
                   onClick={() => setShowMorePopover(false)}
                   className="w-full rounded-xl px-3 py-2.5 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-pill-hover)] flex items-center gap-2.5"
                 >

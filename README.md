@@ -1,6 +1,6 @@
-# Árbol Genealógico · Guitián de Novoa
+# Árbol Genealógico · Guitián de Noboa
 
-Aplicación web interactiva para gestionar y explorar el árbol genealógico **Guitián de Novoa** de **abajo a arriba**, con **zoom semántico** (el nivel de detalle de las tarjetas cambia según te acercas o alejas), edición de fichas, notas históricas y documentos adjuntos persistidos en volumen Docker.
+Aplicación web interactiva para gestionar y explorar el árbol genealógico **Guitián de Noboa** de **abajo a arriba**, con **zoom semántico** (el nivel de detalle de las tarjetas cambia según te acercas o alejas), edición de fichas, notas históricas y documentos adjuntos persistidos en volumen Docker.
 
 ## Características principales
 
@@ -39,8 +39,8 @@ docker compose up -d
 
 La aplicación estará disponible en `http://<IP-MINI-PC>:9099`.
 
-> **Nota sobre el volumen persistente**: por defecto `docker-compose.yml` usa el volumen nombrado `guitian_de_novoa_data:/app/data`. Si prefieres acceder directamente a `family-tree.json` y `uploads/` desde una carpeta del host (por ejemplo en CasaOS), puedes cambiar la línea del volumen a `- /DATA/AppData/guitian-de-novoa:/app/data`.
+> **Nota sobre el volumen persistente**: por defecto `docker-compose.yml` usa el volumen nombrado `guitian_de_noboa_data:/app/data`. Si prefieres acceder directamente a `family-tree.json` y `uploads/` desde una carpeta del host (por ejemplo en CasaOS), puedes cambiar la línea del volumen a `- /DATA/AppData/guitian-de-noboa:/app/data`.
 
 ## Publicación en Docker Hub
 
-El workflow [.github/workflows/docker-publish.yml](.github/workflows/docker-publish.yml) construye imágenes multi-arquitectura (`linux/amd64`, `linux/arm64`) y las publica automáticamente en `${DOCKERHUB_USERNAME}/guitian-de-novoa` en cada `push` a `main`/`master`.
+El workflow [.github/workflows/docker-publish.yml](.github/workflows/docker-publish.yml) construye imágenes multi-arquitectura (`linux/amd64`, `linux/arm64`) y las publica automáticamente en `${DOCKERHUB_USERNAME}/guitian-de-noboa` en cada `push` a `main`/`master`.
