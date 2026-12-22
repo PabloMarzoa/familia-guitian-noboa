@@ -271,29 +271,13 @@ export function ProfileDrawer({
 
   return (
     <>
-      {/* Subtle backdrop on mobile so tapping outside the bottom sheet closes it */}
-      <div
-        onClick={onClose}
-        className="fixed inset-0 z-30 bg-black/45 backdrop-blur-[1px] sm:hidden"
-        aria-hidden="true"
-      />
-      {/* Always fitted to the right side of the workspace on tablet/desktop, bottom sheet on mobile */}
+      {/* Full-screen on mobile; fitted to the right side of the workspace on tablet/desktop */}
       <aside
         onPointerDown={(e) => e.stopPropagation()}
-        className="absolute z-40 bg-[var(--bg-surface-alpha)] border-[var(--border-default)] shadow-[0_24px_60px_rgba(0,0,0,0.4)] backdrop-blur-xl flex flex-col overflow-hidden inset-x-0 bottom-0 h-[84%] max-h-[84%] rounded-t-2xl border-t sm:inset-x-auto sm:top-3 sm:bottom-3 sm:right-3 sm:h-auto sm:max-h-[calc(100%-1.5rem)] sm:w-[420px] sm:max-w-[calc(100%-1.5rem)] lg:w-[460px] sm:rounded-2xl sm:border heritage-panel"
+        className="fixed inset-0 z-50 bg-[var(--bg-surface)] sm:bg-[var(--bg-surface-alpha)] border-[var(--border-default)] shadow-[0_24px_60px_rgba(0,0,0,0.4)] backdrop-blur-xl flex flex-col overflow-hidden h-dvh w-screen rounded-none border-0 sm:absolute sm:z-40 sm:inset-auto sm:top-3 sm:bottom-3 sm:right-3 sm:h-auto sm:max-h-[calc(100%-1.5rem)] sm:w-[420px] sm:max-w-[calc(100%-1.5rem)] lg:w-[460px] sm:rounded-2xl sm:border heritage-panel"
       >
-        {/* Mobile top drag-handle pill */}
-        <div className="sm:hidden shrink-0 flex justify-center pt-2.5 pb-1">
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar panel"
-            className="w-10 h-1.5 rounded-full bg-[var(--border-default)]"
-          />
-        </div>
-
         {/* Top Bar */}
-        <div className="shrink-0 flex items-center justify-between px-5 pt-2 sm:pt-3.5 pb-2.5 border-b border-[var(--border-subtle)]">
+        <div className="shrink-0 flex items-center justify-between px-5 pt-4 sm:pt-3.5 pb-3 border-b border-[var(--border-subtle)]">
           <div className="flex items-center gap-2.5">
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">
               Perfil
