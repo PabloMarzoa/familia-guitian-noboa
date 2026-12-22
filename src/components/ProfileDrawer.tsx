@@ -844,20 +844,20 @@ export function ProfileDrawer({
                 Nueva nota o apunte histórico
               </h3>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <input
                   type="text"
                   value={noteTitle}
                   onChange={(e) => setNoteTitle(e.target.value)}
                   placeholder="Título (opcional)"
-                  className="rounded-lg bg-[#0f1615] border border-[#2f423c] px-2.5 py-1.5 text-xs text-[#f2ede2] placeholder-[#5c7269] focus:outline-none focus:border-[#e0c696]"
+                  className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-input)] px-3.5 py-3 text-base text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
                 />
                 <input
                   type="text"
                   value={noteDate}
                   onChange={(e) => setNoteDate(e.target.value)}
                   placeholder="Fecha / Año (ej. 1948)"
-                  className="rounded-lg bg-[#0f1615] border border-[#2f423c] px-2.5 py-1.5 text-xs text-[#f2ede2] placeholder-[#5c7269] focus:outline-none focus:border-[#e0c696]"
+                  className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-input)] px-3.5 py-3 text-base text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
                 />
               </div>
 
@@ -888,26 +888,26 @@ export function ProfileDrawer({
               </button>
             </form>
 
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {person.notes.length === 0 ? (
-                <p className="text-xs text-[#7c948a] text-center py-6">
+                <p className="text-base text-[var(--text-muted)] text-center py-6">
                   Aún no hay notas para esta persona.
                 </p>
               ) : (
                 person.notes.map((note) => (
                   <article
                     key={note.id}
-                    className="rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] p-3.5 space-y-1.5"
+                    className="rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] p-4 space-y-2"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         {note.date && (
-                          <span className="inline-block text-xs font-semibold text-[var(--text-accent)] mr-2">
+                          <span className="inline-block text-sm font-semibold text-[var(--text-accent)] mr-2">
                             {note.date}
                           </span>
                         )}
                         {note.title && (
-                          <span className="font-heritage text-base text-[var(--text-primary)] font-medium">
+                          <span className="font-heritage text-lg text-[var(--text-primary)] font-medium">
                             {note.title}
                           </span>
                         )}
@@ -918,7 +918,7 @@ export function ProfileDrawer({
                         title="Eliminar nota"
                         className="text-[var(--text-muted)] hover:text-[#e59898] p-1"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-4.5 h-4.5" />
                       </button>
                     </div>
                     <p className="text-base leading-relaxed text-[var(--text-secondary)] whitespace-pre-wrap">
@@ -947,12 +947,12 @@ export function ProfileDrawer({
                 Adjuntar documento o fotografía
               </h3>
 
-              <label className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#445d55] hover:border-[#e0c696] bg-[var(--bg-input)] px-3 py-4 cursor-pointer transition-colors text-center">
-                <Upload className="w-5 h-5 text-[#c9ad7c] mb-1.5" />
-                <span className="text-sm text-[var(--text-primary)]">
+              <label className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-default)] hover:border-[var(--text-accent)] bg-[var(--bg-input)] px-4 py-5 cursor-pointer transition-colors text-center">
+                <Upload className="w-6 h-6 text-[var(--text-accent)] mb-2" />
+                <span className="text-base font-medium text-[var(--text-primary)]">
                   {docFile ? docFile.name : 'Seleccionar archivo (PDF, JPG, PNG, WEBP, TXT)'}
                 </span>
-                <span className="text-[10.5px] text-[#7a9288] mt-0.5">
+                <span className="text-sm text-[var(--text-muted)] mt-1">
                   Máximo 15 MB · Guardado en volumen persistente
                 </span>
                 <input
@@ -974,14 +974,14 @@ export function ProfileDrawer({
                 value={docTitle}
                 onChange={(e) => setDocTitle(e.target.value)}
                 placeholder="Título del documento (ej. Partida de nacimiento 1928)"
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3.5 py-3 text-base text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
+                className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-input)] px-3.5 py-3 text-base text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
               />
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <select
                   value={docCategory}
                   onChange={(e) => setDocCategory(e.target.value as DocumentCategory)}
-                  className="rounded-lg bg-[#0f1615] border border-[#2f423c] px-2 py-1.5 text-xs text-[#f2ede2] focus:outline-none focus:border-[#e0c696]"
+                  className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-input)] px-3.5 py-3 text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-accent)]"
                 >
                   {(Object.keys(DOCUMENT_CATEGORY_LABELS) as DocumentCategory[]).map((cat) => (
                     <option key={cat} value={cat}>
@@ -995,7 +995,7 @@ export function ProfileDrawer({
                   value={docDate}
                   onChange={(e) => setDocDate(e.target.value)}
                   placeholder="Fecha (opcional)"
-                  className="rounded-lg bg-[#0f1615] border border-[#2f423c] px-2.5 py-1.5 text-xs text-[#f2ede2] placeholder-[#5c7269] focus:outline-none focus:border-[#e0c696]"
+                  className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-input)] px-3.5 py-3 text-base text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)]"
                 />
               </div>
 
@@ -1004,16 +1004,16 @@ export function ProfileDrawer({
                 value={docDescription}
                 onChange={(e) => setDocDescription(e.target.value)}
                 placeholder="Descripción o transcripción breve (opcional)"
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-input)] px-3.5 py-3 text-base text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)] resize-y"
+                className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-input)] px-3.5 py-3 text-base text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--text-accent)] resize-y"
               />
 
               {docFile && docFile.type.startsWith('image/') && (
-                <label className="flex items-center gap-2 text-xs text-[#c7d7d0] cursor-pointer">
+                <label className="flex items-center gap-2.5 text-sm text-[var(--text-secondary)] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={docSetAsAvatar}
                     onChange={(e) => setDocSetAsAvatar(e.target.checked)}
-                    className="rounded accent-[#e0c696]"
+                    className="h-4 w-4 rounded accent-[#e0c696]"
                   />
                   Usar esta imagen como retrato en la tarjeta
                 </label>
@@ -1030,9 +1030,9 @@ export function ProfileDrawer({
             </form>
 
             {/* Attached Documents List */}
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {person.documents.length === 0 ? (
-                <p className="text-xs text-[#7c948a] text-center py-6">
+                <p className="text-base text-[var(--text-muted)] text-center py-6">
                   No hay documentos ni fotografías adjuntas todavía.
                 </p>
               ) : (
