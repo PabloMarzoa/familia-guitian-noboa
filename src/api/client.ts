@@ -44,6 +44,8 @@ export async function createPerson(payload: {
   deathPlace?: string;
   occupation?: string;
   bio?: string;
+  fatherId?: string | null;
+  motherId?: string | null;
   linkToPersonId?: string;
   linkRole?: 'father' | 'mother' | 'child' | 'sibling' | 'spouse';
   otherParentId?: string;

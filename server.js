@@ -322,8 +322,19 @@ app.post('/api/people', (req, res) => {
         otherParent.updatedAt = now;
       }
     } else if (linkRole === 'sibling') {
-      person.fatherId = target.fatherId || null;
-      person.motherId = target.motherId || null;
+      // Respect explicitly chosen fatherId/motherId (allows half-siblings); otherwise inherit from target
+      person.fatherId =
+        body.fatherId !== undefined
+          ? fatherId && treeData.people[fatherId]
+            ? fatherId
+            : null
+          : target.fatherId || null;
+      person.motherId =
+        body.motherId !== undefined
+          ? motherId && treeData.people[motherId]
+            ? motherId
+            : null
+          : target.motherId || null;
 
       // Also link via bidirectional siblingIds so siblings work even when parents are not set yet
       if (!Array.isArray(target.siblingIds)) target.siblingIds = [];
