@@ -66,6 +66,7 @@ let treeData = loadTreeData();
 
 const ALLOWED_GENDERS = new Set(['male', 'female', 'other']);
 const ALLOWED_STATUSES = new Set(['confirmed', 'proposed']);
+const ALLOWED_CARD_COLORS = new Set(['green', 'burgundy', 'blue', 'amber', 'plum', 'slate']);
 const ALLOWED_DOC_CATEGORIES = new Set([
   'birth_certificate',
   'death_certificate',
@@ -280,6 +281,9 @@ app.post('/api/import', (req, res) => {
       id,
       firstName: sanitizeText(raw.firstName, 120),
       lastName: sanitizeText(raw.lastName, 120),
+      secondLastName: sanitizeText(raw.secondLastName, 120),
+      firstSurnameItalic: Boolean(raw.firstSurnameItalic),
+      secondSurnameItalic: Boolean(raw.secondSurnameItalic),
       gender: ALLOWED_GENDERS.has(raw.gender) ? raw.gender : 'other',
       birthDate: sanitizeText(raw.birthDate, 160),
       birthPlace: sanitizeText(raw.birthPlace, 160),
@@ -297,6 +301,7 @@ app.post('/api/import', (req, res) => {
         ? raw.siblingIds.map((sid) => sanitizeOptionalId(sid)).filter(Boolean)
         : [],
       isPrimaryChild: Boolean(raw.isPrimaryChild),
+      cardColor: ALLOWED_CARD_COLORS.has(raw.cardColor) ? raw.cardColor : null,
       photoDocumentId:
         photoDocId && documents.some((d) => d.id === photoDocId) ? photoDocId : null,
       notes,
@@ -386,8 +391,9 @@ app.post('/api/people', (req, res) => {
   const body = req.body || {};
   const firstName = sanitizeText(body.firstName, 120);
   const lastName = sanitizeText(body.lastName, 120);
+  const secondLastName = sanitizeText(body.secondLastName, 120);
 
-  if (!firstName && !lastName) {
+  if (!firstName && !lastName && !secondLastName) {
     return res.status(400).json({ error: 'Debes indicar al menos un nombre o apellido.' });
   }
 
@@ -403,6 +409,9 @@ app.post('/api/people', (req, res) => {
     id,
     firstName,
     lastName,
+    secondLastName,
+    firstSurnameItalic: Boolean(body.firstSurnameItalic),
+    secondSurnameItalic: Boolean(body.secondSurnameItalic),
     gender,
     birthDate: sanitizeText(body.birthDate, 160),
     birthPlace: sanitizeText(body.birthPlace, 160),
@@ -416,6 +425,7 @@ app.post('/api/people', (req, res) => {
     spouseIds: [],
     siblingIds: [],
     isPrimaryChild: Boolean(body.isPrimaryChild),
+    cardColor: ALLOWED_CARD_COLORS.has(body.cardColor) ? body.cardColor : null,
     photoDocumentId: null,
     notes: [],
     documents: [],
@@ -660,6 +670,15 @@ app.patch('/api/people/:id', (req, res) => {
 
   if (body.firstName !== undefined) person.firstName = sanitizeText(body.firstName, 120);
   if (body.lastName !== undefined) person.lastName = sanitizeText(body.lastName, 120);
+  if (body.secondLastName !== undefined) {
+    person.secondLastName = sanitizeText(body.secondLastName, 120);
+  }
+  if (body.firstSurnameItalic !== undefined) {
+    person.firstSurnameItalic = Boolean(body.firstSurnameItalic);
+  }
+  if (body.secondSurnameItalic !== undefined) {
+    person.secondSurnameItalic = Boolean(body.secondSurnameItalic);
+  }
   if (body.gender !== undefined && ALLOWED_GENDERS.has(body.gender)) person.gender = body.gender;
   if (body.status !== undefined && ALLOWED_STATUSES.has(body.status)) person.status = body.status;
   if (body.birthDate !== undefined) person.birthDate = sanitizeText(body.birthDate, 160);
@@ -725,6 +744,10 @@ app.patch('/api/people/:id', (req, res) => {
     } else if (person.documents.some((d) => d.id === cleanPhotoId)) {
       person.photoDocumentId = cleanPhotoId;
     }
+  }
+
+  if (body.cardColor !== undefined) {
+    person.cardColor = ALLOWED_CARD_COLORS.has(body.cardColor) ? body.cardColor : null;
   }
 
   if (body.isPrimaryChild !== undefined) {
